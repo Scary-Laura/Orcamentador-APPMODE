@@ -1,10 +1,19 @@
 import 'package:material_ui/material_ui.dart';
-import '../dados/transacoes_mock.dart';
+import '../dados/transacao_repository.dart';
 import '../modelos/transacao.dart';
 
 class FormularioScreen extends StatefulWidget {
-  final Transacao? transacao; // null = cadastro
-  const FormularioScreen({super.key, this.transacao});
+    final List<Transacao> transacoes;
+  final TransacaoRepository repository;
+  final Transacao? transacao;
+
+  const FormularioScreen({
+    super.key,
+    required this.transacoes,
+    required this.repository,
+    this.transacao,
+  });
+  
   @override
   State<FormularioScreen> createState() => _FormularioScreenState();
 }
@@ -48,11 +57,12 @@ class _FormularioScreenState extends State<FormularioScreen> {
     if (escolhida != null) setState(() => _data = escolhida);
   }
 
-  void _salvar() {
+  void _salvar() async {
     if (!_formKey.currentState!.validate()) return;
 
     final nova = Transacao(
-      id: widget.transacao?.id ?? gerarProximoId(),
+      // ID é preservado na edição, ou gerado na criação.
+      id: widget.transacao?.id ?? _gerarProximoId(),
       descricao: _descricaoCtrl.text.trim(),
       valor: double.parse(_valorCtrl.text.replaceAll(',', '.')),
       tipo: _tipo,
@@ -61,12 +71,29 @@ class _FormularioScreenState extends State<FormularioScreen> {
     );
 
     if (widget.transacao == null) {
-      transacoes.add(nova);
+      // MODO CADASTRO: Adiciona à lista recebida.
+      widget.transacoes.add(nova);
     } else {
-      final index = transacoes.indexWhere((t) => t.id == widget.transacao!.id);
-      transacoes[index] = nova; // ou widget.transacao!.copyWith(...)
+      // MODO EDIÇÃO: Substitui o item na lista recebida.
+      final index = widget.transacoes.indexWhere(
+        (t) => t.id == widget.transacao!.id,
+      );
+      widget.transacoes[index] = nova;
     }
-    Navigator.pop(context);
+
+    // SALVA A LISTA ATUALIZADA NO DISCO.
+    await widget.repository.salvarTransacoes(widget.transacoes);
+
+    // Fecha o formulário.
+    if (mounted) {
+      Navigator.pop(context);
+    }
+  }
+
+  /// Gera um ID simples baseado no maior ID existente + 1.
+  int _gerarProximoId() {
+    if (widget.transacoes.isEmpty) return 1;
+    return widget.transacoes.map((t) => t.id).reduce((a, b) => a > b ? a : b) + 1;
   }
 
   @override

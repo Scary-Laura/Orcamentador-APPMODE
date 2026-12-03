@@ -1,21 +1,39 @@
 import 'package:material_ui/material_ui.dart';
-import '../dados/transacoes_mock.dart';
+import '../dados/transacao_repository.dart';
 import '../modelos/transacao.dart';
 import 'lista.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final List<Transacao> transacoesIniciais;
+  final TransacaoRepository repository;
+
+  const HomeScreen({
+    super.key,
+    required this.transacoesIniciais,
+    required this.repository, 
+  });
+
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  double get _totalReceitas => transacoes
+  late List<Transacao> _transacoes;
+
+  @override
+  void initState() {
+    super.initState();
+    // Inicializa com a lista que veio do main.
+    _transacoes = widget.transacoesIniciais;
+  }
+  
+  double get _totalReceitas => _transacoes
       .where((t) => t.tipo == TipoTransacao.receita)
       .fold(0.0, (s, t) => s + t.valor);
 
-  double get _totalDespesas => transacoes
-      .where((t) => t.tipo == TipoTransacao.despesa)
+  double get _totalDespesas => _transacoes
+      .where((t) => t.tipo == 
+      .despesa)
       .fold(0.0, (s, t) => s + t.valor);
 
   double get _saldo => _totalReceitas - _totalDespesas;
@@ -40,7 +58,12 @@ class _HomeScreenState extends State<HomeScreen> {
               onPressed: () async {
                 await Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => const ListaScreen()),
+                  MaterialPageRoute(
+                    builder: (_) => ListaScreen(
+                      transacoes: _transacoes,
+                      repository: widget.repository,
+                    )
+                  )
                 );
                 setState(() {}); // recalcula ao voltar da lista
               },

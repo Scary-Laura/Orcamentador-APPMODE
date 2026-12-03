@@ -1,15 +1,37 @@
 import 'package:material_ui/material_ui.dart';
-import '../dados/transacoes_mock.dart';
+import '../dados/transacao_repository.dart';
 import '../modelos/transacao.dart';
 import 'formulario.dart';
 
 class ListaScreen extends StatefulWidget {
-  const ListaScreen({super.key});
+  final List<Transacao> transacoes;
+  final TransacaoRepository repository;
+
+  const ListaScreen({
+    super.key,
+    required this.transacoes,
+    required this.repository,
+  });
+
   @override
   State<ListaScreen> createState() => _ListaScreenState();
 }
 
 class _ListaScreenState extends State<ListaScreen> {
+  late List<Transacao> _transacoes;
+
+  @override
+  void initState() {
+    super.initState();
+    _transacoes = widget.transacoes;
+  }
+
+  List<Transacao> get _transacoesOrdenadas {
+    final copia = List<Transacao>.from(_transacoes);
+    copia.sort((a, b) => b.data.compareTo(a.data)); // desc: mais recente primeiro
+    return copia;
+}
+
   Future<void> _confirmarExclusao(Transacao t) async {
     final confirmou = await showDialog<bool>(
       context: context,
@@ -30,30 +52,40 @@ class _ListaScreenState extends State<ListaScreen> {
     );
 
     if (confirmou == true) {
-      setState(() => transacoes.removeWhere((x) => x.id == t.id));
+      setState(() {
+        _transacoes.removeWhere((x) => x.id == t.id);
+      });
+      await widget.repository.salvarTransacoes(_transacoes);
     }
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Transações')),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: FloatingActionButton( // RENDERIZADOR 
         onPressed: () async {
           await Navigator.push(
             context,
-            MaterialPageRoute(builder: (_) => const FormularioScreen()),
+            MaterialPageRoute(
+              builder: (_) => FormularioScreen(
+                transacoes: _transacoes,
+                repository: widget.repository,
+              ),
+            ),
           );
-          setState(() {}); // re-renderiza a lista ao voltar
+          // Ao voltar do formulário, a lista pode ter sido alterada.
+          setState(() {});
         },
         child: const Icon(Icons.add),
       ),
-      body: transacoes.isEmpty
+      body: _transacoesOrdenadas.isEmpty
           ? const Center(child: Text('Nenhuma transação cadastrada.'))
           : ListView.builder(
               padding: const EdgeInsets.all(8),
-              itemCount: transacoes.length,
+              itemCount: _transacoesOrdenadas.length,
               itemBuilder: (context, index) {
-                final t = transacoes[index];
+                final t = _transacoesOrdenadas[index];
                 return Card(
                   child: ListTile(
                     leading: Icon(
@@ -85,7 +117,10 @@ class _ListaScreenState extends State<ListaScreen> {
                             await Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (_) => FormularioScreen(transacao: t),
+                                builder: (_) => FormularioScreen(
+                                  transacoes: _transacoes,
+                                  repository: widget.repository,
+                                ),
                               ),
                             );
                             setState(() {});

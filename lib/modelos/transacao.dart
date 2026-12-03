@@ -37,4 +37,32 @@ class Transacao {
 
   @override
   String toString() => 'Transacao($id, $descricao, $valor)';
+
+  // TO JSON
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'descricao': descricao,
+      'valor': valor,
+      // O enum é salvo como String para legibilidade no JSON salvo.
+      'tipo': tipo.name,
+      'categoria': categoria,
+      // DateTime precisa ser convertida para String (formato ISO 8601).
+      'data': data.toIso8601String(),
+    };
+  }
+
+  // FROM JSON
+  factory Transacao.fromJson(Map<String, dynamic> json) {
+    return Transacao(
+      id: json['id'] as int,
+      descricao: json['descricao'] as String,
+      valor: (json['valor'] as num).toDouble(),
+      // Converte a String de volta para o enum.
+      tipo: TipoTransacao.values.byName(json['tipo'] as String),
+      categoria: json['categoria'] as String,
+      // Converte a String ISO 8601 de volta para DateTime.
+      data: DateTime.parse(json['data'] as String),
+    );
+  }
 }
