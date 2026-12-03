@@ -56,11 +56,19 @@ class _ListaScreenState extends State<ListaScreen> {
                                 : Colors.red,
                           ),
                         ),
-                        IconButton(
+                        IconButton( // EDIÇÃO
                           icon: const Icon(Icons.edit),
-                          onPressed: () {}, // Fase 5
+                          onPressed: () async {
+                            await Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => FormularioScreen(transacao: t),
+                              ),
+                            );
+                            setState(() {});
+                          },
                         ),
-                        IconButton(
+                        IconButton( // DELEÇÃO
                           icon: const Icon(Icons.delete),
                           onPressed: () {}, // Fase 6
                         ),

@@ -3,7 +3,8 @@ import '../dados/transacoes_mock.dart';
 import '../modelos/transacao.dart';
 
 class FormularioScreen extends StatefulWidget {
-  const FormularioScreen({super.key});
+  final Transacao? transacao; // null = cadastro
+  const FormularioScreen({super.key, this.transacao});
   @override
   State<FormularioScreen> createState() => _FormularioScreenState();
 }
@@ -15,6 +16,19 @@ class _FormularioScreenState extends State<FormularioScreen> {
   final _categoriaCtrl = TextEditingController();
   TipoTransacao _tipo = TipoTransacao.despesa;
   DateTime _data = DateTime.now();
+
+  @override
+  void initState() {
+  super.initState();
+  final t = widget.transacao;
+  if (t != null) {
+    _descricaoCtrl.text = t.descricao;
+    _valorCtrl.text = t.valor.toStringAsFixed(2).replaceAll('.', ',');
+    _categoriaCtrl.text = t.categoria;
+    _tipo = t.tipo;
+    _data = t.data;
+  }
+}
 
   @override
   void dispose() {
@@ -38,7 +52,7 @@ class _FormularioScreenState extends State<FormularioScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     final nova = Transacao(
-      id: gerarProximoId(),
+      id: widget.transacao?.id ?? gerarProximoId(),
       descricao: _descricaoCtrl.text.trim(),
       valor: double.parse(_valorCtrl.text.replaceAll(',', '.')),
       tipo: _tipo,
@@ -46,14 +60,19 @@ class _FormularioScreenState extends State<FormularioScreen> {
       data: _data,
     );
 
-    transacoes.add(nova);
+    if (widget.transacao == null) {
+      transacoes.add(nova);
+    } else {
+      final index = transacoes.indexWhere((t) => t.id == widget.transacao!.id);
+      transacoes[index] = nova; // ou widget.transacao!.copyWith(...)
+    }
     Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Nova transação')),
+      appBar: AppBar(title: Text(widget.transacao == null ? 'Nova transação' : 'Editar transação'),),
       body: Form(
         key: _formKey,
         child: ListView(
