@@ -28,7 +28,7 @@ class _ListaScreenState extends State<ListaScreen> {
 
   List<Transacao> get _transacoesOrdenadas {
     final copia = List<Transacao>.from(_transacoes);
-    copia.sort((a, b) => b.data.compareTo(a.data)); // desc: mais recente primeiro
+    copia.sort((a, b) => b.data.compareTo(a.data)); // mais recente primeiro
     return copia;
 }
 
