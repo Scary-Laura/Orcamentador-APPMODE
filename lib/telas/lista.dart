@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import '../dados/transacoes_mock.dart';
+import '../modelos/transacao.dart';
 
 class ListaScreen extends StatefulWidget {
   const ListaScreen({super.key});
@@ -11,7 +13,56 @@ class _ListaScreenState extends State<ListaScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Transações')),
-      body: const Center(child: Text('Lista de transações (em construção)')),
+      body: transacoes.isEmpty
+          ? const Center(child: Text('Nenhuma transação cadastrada.'))
+          : ListView.builder(
+              padding: const EdgeInsets.all(8),
+              itemCount: transacoes.length,
+              itemBuilder: (context, index) {
+                final t = transacoes[index];
+                return Card(
+                  child: ListTile(
+                    leading: Icon(
+                      t.tipo == TipoTransacao.receita
+                          ? Icons.arrow_upward
+                          : Icons.arrow_downward,
+                      color: t.tipo == TipoTransacao.receita
+                          ? Colors.green
+                          : Colors.red,
+                    ),
+                    title: Text(t.descricao),
+                    subtitle: Text(
+                        '${t.categoria} • ${_formatarData(t.data)}'),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'R\$ ${t.valor.toStringAsFixed(2)}',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: t.tipo == TipoTransacao.receita
+                                ? Colors.green
+                                : Colors.red,
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.edit),
+                          onPressed: () {}, // Fase 5
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.delete),
+                          onPressed: () {}, // Fase 6
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
     );
   }
+
+  String _formatarData(DateTime d) =>
+      '${d.day.toString().padLeft(2, '0')}/'
+      '${d.month.toString().padLeft(2, '0')}/${d.year}';
 }
