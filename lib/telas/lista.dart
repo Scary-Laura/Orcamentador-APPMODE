@@ -10,6 +10,29 @@ class ListaScreen extends StatefulWidget {
 }
 
 class _ListaScreenState extends State<ListaScreen> {
+  Future<void> _confirmarExclusao(Transacao t) async {
+    final confirmou = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Excluir transação'),
+        content: Text('Deseja excluir "${t.descricao}"?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Excluir'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmou == true) {
+      setState(() => transacoes.removeWhere((x) => x.id == t.id));
+    }
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -70,7 +93,7 @@ class _ListaScreenState extends State<ListaScreen> {
                         ),
                         IconButton( // DELEÇÃO
                           icon: const Icon(Icons.delete),
-                          onPressed: () {}, // Fase 6
+                          onPressed: () => _confirmarExclusao(t),
                         ),
                       ],
                     ),
