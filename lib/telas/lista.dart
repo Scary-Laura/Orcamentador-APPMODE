@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../dados/transacoes_mock.dart';
 import '../modelos/transacao.dart';
+import 'formulario.dart';
 
 class ListaScreen extends StatefulWidget {
   const ListaScreen({super.key});
@@ -13,6 +14,16 @@ class _ListaScreenState extends State<ListaScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Transações')),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () async {
+          await Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const FormularioScreen()),
+          );
+          setState(() {}); // re-renderiza a lista ao voltar
+        },
+        child: const Icon(Icons.add),
+      ),
       body: transacoes.isEmpty
           ? const Center(child: Text('Nenhuma transação cadastrada.'))
           : ListView.builder(
